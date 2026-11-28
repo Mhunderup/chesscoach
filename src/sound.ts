@@ -129,8 +129,29 @@ function unlockOnTouch() {
   for (const ev of ["pointerdown", "touchend", "keydown"]) window.addEventListener(ev, unlock, { capture: true, passive: true });
 }
 
+// TEMPORARY (random sounds on the desktop): every sound played goes to the server's log
+// (`docker logs chesscoach`, see devlog.rs) with what was on screen. Remove once found.
+const soundDevice = `${matchMedia("(pointer: coarse)").matches ? "phone" : "desktop"}-${Math.random().toString(36).slice(2, 6)}`;
+let soundOutbox: string[] = [];
+let soundTimer: number | undefined;
+function logSound(line: string) {
+  const s = useStore.getState();
+  const stack = (new Error().stack ?? "").split(/\n/).slice(2, 6).map((f) => f.trim()).join(" < ");
+  soundOutbox.push(
+    `${line} | game ${s.gameId} ply ${s.game.sans.length} view ${s.gamePly} result ${s.meta.result ?? "-"} ` +
+      `following ${isFollowing()} remote ${isApplyingRemote()} visible ${document.visibilityState} | ${stack}`,
+  );
+  clearTimeout(soundTimer);
+  soundTimer = window.setTimeout(() => {
+    const lines = soundOutbox;
+    soundOutbox = [];
+    if (hasBackend()) invoke("dev_log", { device: soundDevice, lines }).catch(() => undefined);
+  }, 500);
+}
+
 /** `pitch` raises the sound (1 = as recorded): the rating count-up climbs with each tick. */
 export function play(name: SoundName, pitch = 1) {
+  logSound(`sound ${name}${useSettings.getState().sounds ? "" : " (sounds off)"}`);
   if (!useSettings.getState().sounds) return;
   const buf = bufferFor(name);
   const synth = SYNTH[name];
@@ -250,6 +271,7 @@ export function initSounds() {
     const echo = isApplyingRemote() || (now.key === useStore.getState().gameId && isFollowing());
     if (!echo && now.key === prev.key && now.ply > 0 && now.line.fens[now.ply - 1] === prevFen) {
       const mover = sideToMove(now.line.fens[now.ply - 1]);
+      logSound(`move sound for ${now.line.sans[now.ply - 1]} at ply ${now.ply}, key ${String(now.key).slice(0, 40)}, was ${String(prev.key).slice(0, 40)} ply ${prev.ply}`);
       play(soundForMove(now.line.sans[now.ply - 1], now.student === "both" || now.student === mover));
       moveTap();
     }

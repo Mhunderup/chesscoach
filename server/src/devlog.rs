@@ -15,8 +15,11 @@ pub fn dev_log(device: String, lines: Vec<String>) {
             }
         }
     }
+    // Release builds (the server): to stderr, read with `docker logs chesscoach`.
     #[cfg(not(debug_assertions))]
-    let _ = (device, lines);
+    for line in lines {
+        eprintln!("[dev_log {device}] {line}");
+    }
 }
 
 /// Wall-clock time for the debug log, without a date crate.
