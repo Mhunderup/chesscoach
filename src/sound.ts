@@ -3,6 +3,7 @@ import { invoke } from "./backend";
 import { hasBackend } from "./db";
 import { useSettings } from "./settings";
 import { moveTap } from "./haptics";
+import { isApplyingRemote, isFollowing } from "./elsewhere";
 import { screen, useStore, type Color } from "./store";
 import { sideToMove, type Line } from "./chess/line";
 import { usePuzzle } from "./puzzles/session";
@@ -245,7 +246,9 @@ export function initSounds() {
     const fen = now.line.fens[now.ply];
     if (fen === prevFen && now.key === prev.key) return;
     // Same game / puzzle / drill and one move further: a move sound. Anything else is a new board.
-    if (now.key === prev.key && now.ply > 0 && now.line.fens[now.ply - 1] === prevFen) {
+    // Not for a move that arrived from another device: that one already played it.
+    const echo = isApplyingRemote() || (now.key === useStore.getState().gameId && isFollowing());
+    if (!echo && now.key === prev.key && now.ply > 0 && now.line.fens[now.ply - 1] === prevFen) {
       const mover = sideToMove(now.line.fens[now.ply - 1]);
       play(soundForMove(now.line.sans[now.ply - 1], now.student === "both" || now.student === mover));
       moveTap();
@@ -257,7 +260,7 @@ export function initSounds() {
     check();
     // A mate already played the checkmate sound on its move; game-end is for every other ending.
     const mated = s.game.sans[s.game.sans.length - 1]?.includes("#") && buffers.has("checkmate");
-    if (s.meta.result && !before.meta.result && s.gameId === before.gameId && !mated) window.setTimeout(() => play("game-end"), 250);
+    if (s.meta.result && !before.meta.result && s.gameId === before.gameId && !mated && !isFollowing()) window.setTimeout(() => play("game-end"), 250);
   });
   usePuzzle.subscribe(check);
   useDrill.subscribe(check);

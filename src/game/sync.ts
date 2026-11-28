@@ -5,10 +5,9 @@
 import { clientId, hasBackend, listen } from "../backend";
 import { useStore } from "../store";
 import { loadGame, reloadGame } from "./session";
+import { isFollowing, setFollowing } from "../elsewhere";
 
-let following = false;
-/** True while another device is the one being played on; the opponent engine waits. */
-export const isFollowing = () => following;
+export { isFollowing };
 
 let timer: number | undefined;
 
@@ -16,7 +15,7 @@ export function initSync() {
   if (!hasBackend()) return;
   listen<{ gameId: number; from: string }>("game-changed", ({ payload }) => {
     if (payload.from === clientId) return;
-    following = true;
+    setFollowing(true);
     // Coach replies are saved in bursts; reload once they settle.
     clearTimeout(timer);
     timer = window.setTimeout(() => {
@@ -31,10 +30,10 @@ export function initSync() {
   // whose newest move may still be on its way to the server.
   listen("resync", () => {
     const { gameId: open, meta } = useStore.getState();
-    if (open !== null && open > 0 && (meta.result || following)) reloadGame(open).catch((e) => console.error("could not reread the game", e));
+    if (open !== null && open > 0 && (meta.result || isFollowing())) reloadGame(open).catch((e) => console.error("could not reread the game", e));
   });
   // Touching this device makes it the one being played on again.
-  const lead = () => (following = false);
+  const lead = () => setFollowing(false);
   window.addEventListener("pointerdown", lead, true);
   window.addEventListener("keydown", lead, true);
 }

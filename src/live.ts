@@ -15,6 +15,7 @@
 // Leaving a session on one device (back, Home) leaves it only there; the other carries on.
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import { clientId, invoke, listen, Unreachable } from "./backend";
+import { applyingRemote } from "./elsewhere";
 import { usePuzzle } from "./puzzles/session";
 import { useDrill } from "./analysis/drillSession";
 import { useOpening } from "./openings/session";
@@ -97,7 +98,7 @@ function idOf(kind: LiveKind, s: Record<string, unknown>): string | null {
 function apply(kind: LiveKind, rec: LiveRecord) {
   applying = true;
   try {
-    STORES[kind].setState(rec.state ?? (ALWAYS.includes(kind) ? STORES[kind].getInitialState() : null), true);
+    applyingRemote(() => STORES[kind].setState(rec.state ?? (ALWAYS.includes(kind) ? STORES[kind].getInitialState() : null), true));
   } finally {
     applying = false;
   }
