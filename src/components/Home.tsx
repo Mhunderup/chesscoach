@@ -4,7 +4,9 @@ import { useDrillCategoriesVersion, useDrillCounts } from "../analysis/drills";
 import { CATEGORIES, type DrillCategory } from "../analysis/drillCategory";
 import { hasBackend, invoke, openUrl } from "../backend";
 import { cachedRead, keepRead } from "../snapshot";
-import { newGame } from "../game/session";
+import { loadGame, newGame, parseTimeControl } from "../game/session";
+import { useUnfinished } from "../game/unfinished";
+import { opponentElo } from "../db";
 import { timeControlLabel } from "../game/clock";
 import { go, useNav } from "../nav";
 import { refreshPuzzleDb, themeLabel, usePuzzleDb, type ThemeMastery } from "../puzzles/puzzles";
@@ -14,7 +16,7 @@ import { startOpening } from "../openings/session";
 import { COURSES, counts, courseById } from "../openings/course";
 import { CourseMap } from "./CourseMap";
 import { fromLichess, POOL_LABEL, RATING_POOLS, signed, type PlayerRating } from "../rating";
-import { isLocked, opponentLabel, useStore } from "../store";
+import { isLocked, opponentLabel, opponentName, useStore } from "../store";
 import { NewGameDialog, PlayRatedDialog, usePoolRating } from "./GameDialogs";
 import { ModeBadge } from "./ModeBadge";
 import { ProfileMenu, RatingHistory, Weaknesses } from "./Profile";
@@ -115,11 +117,36 @@ export function Tile({
   );
 }
 
-/** The open game, if it's still being played: a way back to it from any menu. */
+/**
+ * The game still being played: the open one, or else the last one in the database (started on
+ * another device, which this one didn't follow). A way back to it from any menu.
+ */
 function ResumeGame() {
   const meta = useStore((s) => s.meta);
   const moves = useStore((s) => s.game.sans.length);
-  if (meta.result || moves === 0) return null;
+  const openId = useStore((s) => s.gameId);
+  const other = useUnfinished((s) => s.game);
+  if (meta.result || moves === 0) {
+    if (!other || other.id === openId) return null;
+    const elo = opponentElo(other.opponent);
+    const tc = parseTimeControl(other.timeControl);
+    return (
+      <button
+        className="resume"
+        onClick={async () => {
+          await loadGame(other.id);
+          go("board");
+        }}
+      >
+        <span className="resume-label">Game in progress</span>
+        <span className="resume-what">
+          <ModeBadge mode={other.mode} /> {elo ? `${opponentName(elo)} ${elo}` : "Free play"}
+          {tc && ` · ${timeControlLabel(tc)}`} · move {Math.ceil(other.plies / 2)}
+        </span>
+        <span className="resume-go">Continue ›</span>
+      </button>
+    );
+  }
   return (
     <button className="resume" onClick={() => go("board")}>
       <span className="resume-label">Game in progress</span>

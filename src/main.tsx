@@ -18,6 +18,7 @@ import { initPersistence } from "./db";
 import { initOpponent } from "./game/opponent";
 import { initClock } from "./game/clock";
 import { initSync } from "./game/sync";
+import { initUnfinished } from "./game/unfinished";
 import { initReview } from "./analysis/review";
 import { initQuiz } from "./coach/quiz";
 import { initNudges } from "./coach/nudge";
@@ -60,6 +61,7 @@ function start() {
   initGameOverWatch();
   initOpponent();
   initSync();
+  initUnfinished();
   initSettingsSync();
   initClock();
   initReview();
