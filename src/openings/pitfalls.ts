@@ -716,11 +716,304 @@ export const PITFALLS: Record<string, Pitfall[]> = {
    ]
   }
  ],
+ "rnb1k2r/ppp1ppbp/5np1/4P3/8/2N2N2/PPP2PPP/R1BK1B1R b kq -": [
+  {
+   "san": "Nh5",
+   "eval": -133,
+   "answerEval": 129,
+   "p": {},
+   "refute": [
+    "h3",
+    "f5",
+    "Bc4"
+   ]
+  }
+ ],
+ "rnb1k2r/ppp1ppbp/6p1/4P3/6n1/5N1P/PPP2PP1/R1BNKB1R b KQkq -": [
+  {
+   "san": "Nh6",
+   "eval": -134,
+   "answerEval": 140,
+   "p": {},
+   "refute": [
+    "Nc3",
+    "Nc6",
+    "Nd5",
+    "O-O",
+    "Bf4",
+    "Be6",
+    "Nxc7"
+   ]
+  }
+ ],
+ "rnb1k2r/ppp1ppbp/6p1/4P3/5Bn1/5N2/PPP2PPP/R2NKB1R b KQkq -": [
+  {
+   "san": "O-O",
+   "eval": -80,
+   "answerEval": 39,
+   "p": {
+    "800": 0.231,
+    "1000": 0.18,
+    "1200": 0.139,
+    "1400": 0.105,
+    "1600": 0.076,
+    "1800": 0.048
+   },
+   "refute": [
+    "h3",
+    "g5",
+    "Bg3",
+    "Nh6",
+    "Nc3",
+    "Rd8",
+    "Nxg5"
+   ]
+  }
+ ],
+ "rnbq1rk1/ppp1ppbp/3p1np1/4P3/3P4/2NB1N2/PPP2PPP/R1BQK2R b KQ -": [
+  {
+   "san": "Ng4",
+   "eval": -145,
+   "answerEval": 26,
+   "p": {},
+   "refute": [
+    "h3",
+    "Nh6",
+    "g4"
+   ]
+  }
+ ],
+ "rn1q1rk1/ppp1ppbp/3p1np1/8/3PP1b1/2NB1N1P/PPP2PP1/R1BQ1RK1 b - -": [
+  {
+   "san": "Bd7",
+   "eval": -163,
+   "answerEval": -19,
+   "p": {
+    "800": 0.13,
+    "1000": 0.165,
+    "1200": 0.173,
+    "1400": 0.162,
+    "1600": 0.132,
+    "1800": 0.086
+   },
+   "refute": [
+    "e5",
+    "Ne8",
+    "Re1"
+   ]
+  },
+  {
+   "san": "Bh5",
+   "eval": -250,
+   "answerEval": -20,
+   "p": {
+    "800": 0.049,
+    "1000": 0.049,
+    "1200": 0.042
+   },
+   "refute": [
+    "g4",
+    "Nxg4",
+    "hxg4",
+    "Bxg4",
+    "Be2"
+   ]
+  },
+  {
+   "san": "Bc8",
+   "eval": -101,
+   "answerEval": -23,
+   "p": {},
+   "refute": [
+    "Qe2",
+    "Nc6",
+    "e5"
+   ]
+  }
+ ],
+ "rn1q1rk1/ppp1ppbp/3p1np1/4P3/3P2b1/2NB1N2/PPP2PPP/R1BQ1RK1 b - -": [
+  {
+   "san": "Bxf3",
+   "eval": -258,
+   "answerEval": 18,
+   "p": {
+    "800": 0.065,
+    "1000": 0.049
+   },
+   "refute": [
+    "Qxf3",
+    "Nfd7",
+    "Qxb7"
+   ]
+  },
+  {
+   "san": "Nh5",
+   "eval": -97,
+   "answerEval": 13,
+   "p": {},
+   "refute": [
+    "h3",
+    "Bxf3",
+    "Qxf3"
+   ]
+  }
+ ],
+ "rn1q1rk1/ppp1ppbp/5np1/4P3/6b1/2NB1N2/PPP2PPP/R1BQ1RK1 b - -": [
+  {
+   "san": "Bxf3",
+   "eval": -294,
+   "answerEval": -5,
+   "p": {
+    "800": 0.159,
+    "1000": 0.124,
+    "1200": 0.101,
+    "1400": 0.077,
+    "1600": 0.057
+   },
+   "refute": [
+    "Qxf3",
+    "Ne8",
+    "Qxb7"
+   ]
+  }
+ ],
+ "rnb2rk1/ppp1ppbp/5np1/4P3/5B2/2N2N2/PPP2PPP/3RKB1R b K -": [
+  {
+   "san": "Ng4",
+   "eval": -274,
+   "answerEval": 0,
+   "p": {
+    "800": 0.344,
+    "1000": 0.293,
+    "1200": 0.254,
+    "1400": 0.223,
+    "1600": 0.19,
+    "1800": 0.165,
+    "2000": 0.14
+   },
+   "refute": [
+    "h3",
+    "g5",
+    "Bg3",
+    "Nh6",
+    "Nxg5"
+   ]
+  },
+  {
+   "san": "Nfd7",
+   "eval": -170,
+   "answerEval": -4,
+   "p": {
+    "800": 0.289,
+    "1000": 0.293,
+    "1200": 0.284,
+    "1400": 0.261,
+    "1600": 0.23,
+    "1800": 0.193,
+    "2000": 0.159
+   },
+   "refute": [
+    "Nd5",
+    "Nc6",
+    "Nxc7"
+   ]
+  },
+  {
+   "san": "Ne8",
+   "eval": -134,
+   "answerEval": -5,
+   "p": {
+    "1600": 0.043,
+    "1800": 0.053,
+    "2000": 0.07
+   },
+   "refute": [
+    "Nd5",
+    "Nc6",
+    "Bb5",
+    "e6",
+    "Bxc6",
+    "exd5",
+    "Bxd5"
+   ]
+  }
+ ],
+ "rnbqkb1r/ppp1pppp/3p1n2/8/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq -": [
+  {
+   "san": "Bg4",
+   "eval": -94,
+   "answerEval": 62,
+   "p": {
+    "800": 0.067,
+    "1000": 0.064,
+    "1200": 0.06,
+    "1400": 0.054,
+    "1600": 0.044
+   },
+   "refute": [
+    "h3",
+    "Bh5",
+    "Nc3"
+   ]
+  },
+  {
+   "san": "Nbd7",
+   "eval": -155,
+   "answerEval": 60,
+   "p": {
+    "800": 0.044,
+    "1000": 0.052,
+    "1200": 0.059,
+    "1400": 0.065,
+    "1600": 0.066,
+    "1800": 0.056
+   },
+   "refute": [
+    "e5",
+    "Nd5",
+    "c4"
+   ]
+  }
+ ],
+ "rnbqkb1r/ppp1pppp/3p4/8/2BPn3/8/PPP1QPPP/RNB1K1NR b KQkq -": [
+  {
+   "san": "Bf5",
+   "eval": -182,
+   "answerEval": 96,
+   "p": {
+    "800": 0.1,
+    "1000": 0.072,
+    "1200": 0.049
+   },
+   "refute": [
+    "Bd5",
+    "Nf6",
+    "Bxb7"
+   ]
+  }
+ ],
+ "rnbqkb1r/ppp2ppp/3p1n2/4P3/4P3/5P2/PPP3PP/RNBQKBNR b KQkq -": [
+  {
+   "san": "Nfd7",
+   "eval": -121,
+   "answerEval": -45,
+   "p": {
+    "800": 0.069,
+    "1000": 0.06,
+    "1200": 0.043
+   },
+   "refute": [
+    "exd6",
+    "Bxd6",
+    "Be3"
+   ]
+  }
+ ],
  "rnbqk2r/ppp1ppb1/3p1npp/8/3PP3/2N1B3/PPPQ1PPP/R3KBNR b KQkq -": [
   {
    "san": "O-O",
-   "eval": -236,
-   "answerEval": -30,
+   "eval": -230,
+   "answerEval": -33,
    "p": {
     "800": 0.3,
     "1000": 0.183,
@@ -734,26 +1027,9 @@ export const PITFALLS: Record<string, Pitfall[]> = {
  ],
  "rnbq1rk1/ppp1ppbp/3p1np1/6B1/3PP3/2N2N2/PPPQ1PPP/R3KB1R b KQ -": [
   {
-   "san": "e5",
-   "eval": -245,
-   "answerEval": -54,
-   "p": {
-    "800": 0.056
-   },
-   "refute": [
-    "dxe5",
-    "dxe5",
-    "Qxd8",
-    "Rxd8",
-    "Nd5",
-    "Rxd5",
-    "exd5"
-   ]
-  },
-  {
    "san": "h6",
-   "eval": -334,
-   "answerEval": -44,
+   "eval": -368,
+   "answerEval": -40,
    "p": {
     "800": 0.05
    },
@@ -762,11 +1038,22 @@ export const PITFALLS: Record<string, Pitfall[]> = {
    ]
   }
  ],
+ "rnbq1rk1/ppp1pp1p/3p1bp1/4P3/3P4/2N2N2/PPP2PPP/R2QKB1R b KQ -": [
+  {
+   "san": "Bxe5",
+   "eval": -528,
+   "answerEval": 84,
+   "p": {},
+   "refute": [
+    "dxe5"
+   ]
+  }
+ ],
  "rnbq1rk1/ppp1ppbp/3p1np1/6B1/3PP3/2NB1N2/PPP2PPP/R2QK2R b KQ -": [
   {
    "san": "e5",
-   "eval": -137,
-   "answerEval": -29,
+   "eval": -147,
+   "answerEval": -21,
    "p": {
     "800": 0.049
    },
@@ -780,8 +1067,8 @@ export const PITFALLS: Record<string, Pitfall[]> = {
  "rnbqk2r/ppp1ppbp/5np1/1N1p4/3P1B2/4P3/PPP2PPP/R2QKBNR b KQkq -": [
   {
    "san": "O-O",
-   "eval": -410,
-   "answerEval": -10,
+   "eval": -432,
+   "answerEval": -12,
    "p": {
     "800": 0.171,
     "1000": 0.12,
@@ -794,8 +1081,8 @@ export const PITFALLS: Record<string, Pitfall[]> = {
   },
   {
    "san": "c6",
-   "eval": -503,
-   "answerEval": -18,
+   "eval": -513,
+   "answerEval": -13,
    "p": {
     "800": 0.082,
     "1000": 0.059
@@ -808,23 +1095,23 @@ export const PITFALLS: Record<string, Pitfall[]> = {
   },
   {
    "san": "e5",
-   "eval": -331,
-   "answerEval": -11,
+   "eval": -211,
+   "answerEval": -13,
    "p": {
     "800": 0.078,
     "1000": 0.065,
     "1200": 0.051
    },
    "refute": [
-    "dxe5"
+    "Bxe5"
    ]
   }
  ],
  "rn2kb1r/pp2pppp/1q3n2/3p1b2/2pP1B2/2P1P3/PPQ2PPP/RN2KBNR w KQkq -": [
   {
    "san": "Qd2",
-   "eval": -96,
-   "answerEval": 629,
+   "eval": -91,
+   "answerEval": 503,
    "p": {
     "800": 0.104,
     "1000": 0.124,
@@ -835,17 +1122,13 @@ export const PITFALLS: Record<string, Pitfall[]> = {
    "refute": [
     "g5",
     "Bxb8",
-    "Rxb8",
-    "b3",
-    "cxb3",
-    "axb3",
-    "Qxb3"
+    "Rxb8"
    ]
   },
   {
    "san": "Qa4+",
-   "eval": -175,
-   "answerEval": 613,
+   "eval": -211,
+   "answerEval": 556,
    "p": {
     "800": 0.061,
     "1000": 0.052,
@@ -859,8 +1142,8 @@ export const PITFALLS: Record<string, Pitfall[]> = {
   },
   {
    "san": "Nf3",
-   "eval": -842,
-   "answerEval": 627,
+   "eval": -924,
+   "answerEval": 592,
    "p": {
     "800": 0.058
    },
@@ -872,8 +1155,8 @@ export const PITFALLS: Record<string, Pitfall[]> = {
  "rn2kbnr/pp3ppp/1q2p3/2pp1b2/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -": [
   {
    "san": "Bd3",
-   "eval": -110,
-   "answerEval": 30,
+   "eval": -123,
+   "answerEval": 24,
    "p": {
     "800": 0.055
    },
@@ -887,8 +1170,8 @@ export const PITFALLS: Record<string, Pitfall[]> = {
  "r1bqkbnr/pppppppp/8/8/3n1B2/8/PPP1PPPP/RN1QKBNR w KQkq -": [
   {
    "san": "e3",
-   "eval": -186,
-   "answerEval": 428,
+   "eval": -182,
+   "answerEval": 414,
    "p": {
     "1400": 0.045,
     "1600": 0.048,
@@ -896,16 +1179,16 @@ export const PITFALLS: Record<string, Pitfall[]> = {
    },
    "refute": [
     "Ne6",
-    "Bg3",
-    "g6"
+    "Be5",
+    "d6"
    ]
   }
  ],
  "r1b1kbnr/pppp1ppp/2n5/4P3/1q3B2/5N2/PPP1PPPP/RN1QKB1R w KQkq -": [
   {
    "san": "Nbd2",
-   "eval": -460,
-   "answerEval": 181,
+   "eval": -480,
+   "answerEval": 176,
    "p": {
     "800": 0.127,
     "1000": 0.14,
@@ -921,8 +1204,8 @@ export const PITFALLS: Record<string, Pitfall[]> = {
   },
   {
    "san": "c3",
-   "eval": -528,
-   "answerEval": 206,
+   "eval": -514,
+   "answerEval": 186,
    "p": {
     "800": 0.114,
     "1000": 0.08,
@@ -935,8 +1218,8 @@ export const PITFALLS: Record<string, Pitfall[]> = {
   },
   {
    "san": "Qd2",
-   "eval": -524,
-   "answerEval": 207,
+   "eval": -510,
+   "answerEval": 176,
    "p": {
     "800": 0.086,
     "1000": 0.07,
@@ -951,8 +1234,8 @@ export const PITFALLS: Record<string, Pitfall[]> = {
  "r1b1kbnr/pppp1ppp/2n5/4P3/8/5N2/PqPBPPPP/RN1QKB1R w KQkq -": [
   {
    "san": "Bc3",
-   "eval": -494,
-   "answerEval": 240,
+   "eval": -606,
+   "answerEval": 249,
    "p": {
     "800": 0.298,
     "1000": 0.232,
@@ -970,8 +1253,8 @@ export const PITFALLS: Record<string, Pitfall[]> = {
   },
   {
    "san": "e3",
-   "eval": -440,
-   "answerEval": 240,
+   "eval": -427,
+   "answerEval": 261,
    "p": {},
    "refute": [
     "Qxa1"
@@ -981,8 +1264,8 @@ export const PITFALLS: Record<string, Pitfall[]> = {
  "r1b1k1nr/pppp1ppp/2n5/4P3/1b6/2N2N2/PqPBPPPP/R2QKB1R w KQkq -": [
   {
    "san": "Na4",
-   "eval": -184,
-   "answerEval": 231,
+   "eval": -227,
+   "answerEval": 242,
    "p": {
     "800": 0.071,
     "1000": 0.059,
@@ -999,8 +1282,8 @@ export const PITFALLS: Record<string, Pitfall[]> = {
  "r1b1kbnr/pppp1ppp/8/4P3/1n6/2N2N2/PqPBPPPP/R2QKB1R w KQkq -": [
   {
    "san": "Rb1",
-   "eval": -456,
-   "answerEval": 349,
+   "eval": -454,
+   "answerEval": 366,
    "p": {
     "800": 0.415,
     "1000": 0.372,
@@ -1020,13 +1303,13 @@ export const PITFALLS: Record<string, Pitfall[]> = {
  "rnbqk1nr/pppp1ppp/8/4P3/8/5N2/PPP1PbPP/RNBQKB1R w KQkq -": [
   {
    "san": "Kd2",
-   "eval": -113,
-   "answerEval": 562,
+   "eval": -120,
+   "answerEval": 547,
    "p": {},
    "refute": [
-    "d6",
+    "Nc6",
     "e3",
-    "dxe5+"
+    "Nh6"
    ]
   }
  ]
