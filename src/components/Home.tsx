@@ -26,6 +26,7 @@ import { GuessMenu } from "./Guess";
 import { WinAgainMenu } from "./WinAgain";
 import { PlansMenu } from "./Plans";
 import { LeaksMenu } from "./Leaks";
+import { RepertoireScreen } from "./Repertoire";
 import { MasteryRule, StarBadge, XpBar } from "./Mastery";
 import { TimerScreen } from "./Timer";
 import { LoadGame } from "./LoadGame";
@@ -69,6 +70,7 @@ export function Home() {
         {view === "convert" && <WinAgainMenu />}
         {view === "plans" && <PlansMenu />}
         {view === "leaks" && <LeaksMenu />}
+        {view === "repertoire" && <RepertoireScreen />}
         {view === "utility" && <UtilityMenu />}
         {view === "load-game" && <LoadGame />}
       </div>
@@ -378,6 +380,7 @@ function SchoolMenu() {
         <Tile icon="★" title="Win it again" sub="Convert your advantages and hold worse positions from your games" onClick={() => go("convert")} />
         <Tile icon="◎" title="Find the plan" sub="Quiet positions from your games: what's the idea?" onClick={() => go("plans")} />
         <Tile icon="⚑" title="Opening leaks" sub="Where your real games go wrong in the opening" onClick={() => go("leaks")} />
+        <Tile icon="☰" title="My repertoire" sub="Your rapid games sorted by the openings you prepared: results and how well you kept to your lines" onClick={() => go("repertoire")} />
       </div>
     </>
   );

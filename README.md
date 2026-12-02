@@ -188,6 +188,16 @@ and Lichess**) and ranks your biggest leaks: hanging pieces, moving too fast, mi
 material, walking into mate, weak phases of the game. Each leak links straight to drills of those
 exact positions, or to puzzles on that theme. Rating history tracks everything over time.
 
+### Your repertoire, checked against your games
+
+School › **My repertoire**: paste the lines you play for each opening (PGN with variations, e.g. a
+Lichess study export) and every real game, rapid by default, is sorted into the opening it followed,
+or into **Unprepared** when it left your repertoire where you had nothing ready. For each opening you
+get your score and performance rating, how many of your prepared moves you actually played, how deep
+you stay in prep, the eval when your prep ran out, the spots where you left your own lines (prepared
+move vs. what you played), and the opponents' replies you have nothing prepared for. Unprepared
+games are grouped by opening so you can see what to prepare next.
+
 ### Drills built from your own mistakes
 
 Positions you got wrong come back on a **spaced-repetition** schedule until they stick. Every drill

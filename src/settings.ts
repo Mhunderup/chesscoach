@@ -62,6 +62,8 @@ export interface Settings {
   guessBest: Record<string, number>;
   /** Legacy opening trainer: how many times each line has come up, by its moves (openings/training.ts). */
   openingSeen: Record<string, number>;
+  /** The student's opening repertoire (openings/repertoire.ts), for the repertoire report. */
+  repertoire: import("./openings/repertoire").RepertoireOpening[];
 }
 
 const DEFAULTS: Settings = {
@@ -94,6 +96,7 @@ const DEFAULTS: Settings = {
   endgameRecords: {},
   guessBest: {},
   openingSeen: {},
+  repertoire: [],
 };
 
 /** The setting each rating pool lives in (rating_key in server/src/db.rs). */

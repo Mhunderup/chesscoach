@@ -74,8 +74,15 @@ Rules:
   `spec` with its own bars), "Find the plan" (`src/plans/`: quiet, non-tactical middlegame slips; the
   engine grades the move and `describe.ts` names the plan) and "Opening leaks" (`src/openings/leaks.ts`:
   real games only; repeated costly positions and the engine's move). There are no opening-line drills
-  any more (the old ones are retired), and no repertoire feature any more (removed on purpose; the old `repertoire` table is
-  left unused). Endgame positions that Stockfish can't score as won without
+  any more (the old ones are retired). The old `repertoire` table is left unused: the repertoire now
+  lives in the setting `repertoire` (School › My repertoire, `src/components/Repertoire.tsx` +
+  `src/openings/repertoire.ts`): openings with a name, a side and PGN lines (variations become lines),
+  and a report that puts every real game (filtered by speed, rapid by default, and period) in the bucket of
+  the opening it followed, matching positions so transpositions count, or in Unprepared when it left
+  where several openings share moves or the opponent never played a prepared move. Per bucket: results,
+  performance rating, prep kept (prepared moves played), moves in prep, how prep ended, evals, the
+  places the student left their lines and the replies nothing was prepared for. It reads `db_training_games`
+  (analyzed games only) and `db_list_games` for each game's speed; no server change. Endgame positions that Stockfish can't score as won without
   tablebases (bishop and knight mate) don't work in the endgame trainer, which judges by eval.
   The trainer's "Surprise me" (`src/endgames/surprise.ts`) plays a random hand-written ending (pawns plus
   at most one minor piece or a queen, to win or to hold) whose hints are its ideas, one card per hint
