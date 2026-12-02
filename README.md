@@ -4,13 +4,16 @@
 
 # Chess Coach
 
-**A personal chess coach on your desktop.** Play human-like opponents, get every game reviewed,
-drill your own mistakes until they stick, and ask an AI coach *why*. It answers on the board.
+**A personal chess coach that runs on your own server.** Play human-like opponents, get every game
+reviewed, drill your own mistakes until they stick, and ask an AI coach *why*. It answers on the board.
+Use it from a Windows desktop app or install it on your phone as a web app; both stay in sync.
 
-![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
+![Rust server](https://img.shields.io/badge/Rust-server-000000?logo=rust&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-self--hosted-2496ED?logo=docker&logoColor=white)
+![Tauri 2](https://img.shields.io/badge/Tauri-2%20desktop-24C8DB?logo=tauri&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-phone-5A0FC8?logo=pwa&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
-![Rust](https://img.shields.io/badge/Rust-backend-000000?logo=rust&logoColor=white)
 ![Stockfish 19](https://img.shields.io/badge/Stockfish-19-6aa84f)
 ![Maia](https://img.shields.io/badge/Maia-human--like%20AI-8e7cc3)
 
@@ -101,10 +104,13 @@ board shows it, even from an earlier position: here *Ba3* from the message below
 
 **And everywhere:**
 
-- ✏️ **Draw on every board.** Right-click drag on desktop, two fingers on a phone.
+- ✏️ **Draw on every board.** Right-click drag on desktop, the pencil in the top bar on a phone.
 - ⌨️ **Type your moves** (`e4`, `Nf3`, `O-O`, then Enter) or say them.
 - 🔍 **An analysis board on top of anything**, with what-if branches for both sides.
-- 📱 **Desktop and phone, in sync.** Both talk to your own server; start a puzzle on one, carry on on the other. Engine games, puzzles and drills keep working offline.
+- 📱 **Desktop and phone, in sync.** Both are clients of your own server. Start a game or a puzzle
+  set on one and carry on on the other, live.
+- 📴 **Works offline.** Engine games (rated too), puzzles, drills and the trainers keep going without
+  the server; results sync when it's back.
 
 ---
 
@@ -120,7 +126,11 @@ board shows it, even from an earlier position: here *Ba3* from the message below
   - [Opening and endgame training](#opening-and-endgame-training)
   - [Analysis board, anywhere](#analysis-board-anywhere)
   - [Play from your phone](#play-from-your-phone)
-- [Getting started](#getting-started)
+- [How it runs](#how-it-runs)
+- [Running your own](#running-your-own)
+  - [1. The server](#1-the-server)
+  - [2. The phone (web app)](#2-the-phone-web-app)
+  - [3. The desktop app (Windows)](#3-the-desktop-app-windows)
 - [Development](#development)
 - [Credits](#credits)
 
@@ -197,7 +207,10 @@ Millions of rated puzzles from the [Lichess puzzle database](https://database.li
 
 <img src="docs/screenshots/opening-plan.png" alt="Opening trainer showing the plan at the end of a London System line" width="100%" />
 
-- **Opening trainer:** pick a side and an opening (London, Italian, Queen's Gambit, and defences as
+- **Opening courses** (the King's Indian and the London so far): instead of lines, a map of the
+  opponent's setups and the decision each one asks of you, taught and then asked from memory on a
+  spaced-repetition schedule. Moves people really play that lose are played out against you.
+- **Legacy opening trainer:** pick a side and an opening (London, Italian, Queen's Gambit, and defences as
   Black), then its main lines or the common mistakes to punish, and play it against the book. The opponent picks replies weighted by how often they're played.
   Transpositions that cost nothing are accepted, and engine-equal alternatives are marked `≈`
   instead of wrong. Ask **"why not?"** after leaving the line and the coach explains the theory.
@@ -221,13 +234,13 @@ and on puzzles or drills until you've answered.
 <td width="34%"><img src="docs/screenshots/phone.png" alt="Chess Coach on a phone" /></td>
 <td>
 
-Your server serves the same app to your phone. Pair it with a code, add it to your home screen,
-and play, solve puzzles and drill from the couch. Engines run on the phone itself, and **games,
-puzzles and drills keep working offline**: everything syncs when the server is back. Whatever is in
-progress on one device can be continued on the other.
+The phone runs the same app as the desktop, served by your server and installed to the home screen
+as a web app (PWA). Pair it once with a code, then play, solve puzzles and drill from the couch.
+Engines run on the phone itself, and **games, puzzles and drills keep working offline**: everything
+syncs when the server is back. Whatever is in progress on one device can be continued on the other.
 
 With [Tailscale](https://tailscale.com/) it works from anywhere, privately, over HTTPS. See
-[docs/phone.md](docs/phone.md) and [docs/server-migration.md](docs/server-migration.md).
+[docs/phone.md](docs/phone.md).
 
 </td>
 </tr>
@@ -235,20 +248,42 @@ With [Tailscale](https://tailscale.com/) it works from anywhere, privately, over
 
 ---
 
-## Getting started
+## How it runs
 
-Setup is short. You need:
+Chess Coach is a server with two clients. The server keeps everything that matters; the clients
+are the same React app, loaded from the server.
 
-| Requirement | Why |
-| --- | --- |
-| [Node.js](https://nodejs.org/) 20+ | Frontend and setup scripts |
-| [Rust](https://rustup.rs/) (stable) | The server and the Tauri desktop shell |
-| [Claude Code](https://claude.com/claude-code), signed in | Powers the coach and uses your existing Claude login, so there are no API keys to manage |
+```
+            ┌──────────────── your server (Docker) ─────────────────┐
+            │ chesscoach-server (Rust)                               │
+            │  · SQLite: games, ratings, drills, puzzles, settings   │
+            │  · the AI coach (Claude Code, signed in once)          │
+            │  · HTTP API + live events, and serves the web app      │
+            └──────────▲──────────────────────────────▲──────────────┘
+                       │ HTTPS (e.g. Tailscale)       │
+        Phone: web app installed from          Desktop: small Tauri window
+        the server (PWA), offline pack         (Windows) opened at the server
+```
 
-On Windows, Tauri also needs WebView2 (already installed on Windows 10/11) and the
-[MSVC build tools](https://tauri.app/start/prerequisites/).
+- **The server owns the data.** Every device reads and writes the same database, so ratings,
+  drills and progress look the same everywhere, and whatever is in progress is mirrored live.
+- **The engines run on the device.** Stockfish and Maia run in the client (WebAssembly / ONNX), so
+  moves feel instant and the server's CPU stays free.
+- **Clients keep working offline.** The page is cached by a service worker; puzzles and drills come
+  from a pack kept on the device, and results wait in an outbox until the server is back.
+- **Clients update themselves.** A new version on the server shows **Update** in the top bar; a new
+  desktop program shows **Restart to update**.
 
-Then:
+---
+
+## Running your own
+
+You need a machine to be the server (any Linux box with Docker; a spare laptop works) and a
+[Claude](https://claude.com/) subscription for the coach. [Tailscale](https://tailscale.com/) is
+the easy way to reach the server privately over HTTPS from anywhere, which phones need to install the
+app and use the microphone.
+
+### 1. The server
 
 ```bash
 git clone https://github.com/aleto44/chesscoach.git
@@ -257,6 +292,68 @@ git clone https://github.com/aleto44/chesscoach.git
 ```bash
 cd chesscoach
 ```
+
+```bash
+docker build -f deploy/Dockerfile -t chesscoach .
+```
+
+```bash
+mkdir -p data claude
+```
+
+```bash
+docker run -d --name chesscoach --restart unless-stopped -p 8765:8765 -v "$PWD/data:/data" -v "$PWD/claude:/claude" chesscoach
+```
+
+The image holds the server, the web app and the `claude` CLI. `data/` keeps the database, `claude/`
+the coach's sign-in, so rebuilding the image loses neither. The container runs as uid 1000, so
+both folders must be writable by that user (make them as your first user, not as root). The first build downloads Stockfish and
+the Maia model; the Lichess puzzle database downloads the first time you open Puzzles.
+
+Then:
+
+- **Sign the coach in**, from Settings in the app or with `docker exec -it chesscoach claude auth login`.
+- **Get the pairing code** a new device asks for:
+  `docker exec chesscoach chesscoach-server pairing-code --data /data`.
+- **Give it an HTTPS address**, for example with `tailscale serve --bg --https=443 http://127.0.0.1:8765`
+  on the server.
+- **Back it up** with `docker exec chesscoach chesscoach-server backup /data/backup.db --data /data`,
+  a consistent copy taken while it runs.
+
+`deploy/` also has the setup this repo actually runs on: a compose file, and a systemd timer that
+deploys every push to `main` within a minute, rolling back if the new build isn't healthy
+([docs/deployment.md](docs/deployment.md)).
+
+### 2. The phone (web app)
+
+Open the server's HTTPS address in Chrome on the phone, enter the pairing code, then **Add to Home
+screen** / **Install** from the browser menu. More in [docs/phone.md](docs/phone.md).
+
+### 3. The desktop app (Windows)
+
+The desktop app is a small [Tauri](https://tauri.app/) window that opens the page the server serves,
+with the server's token so it never needs pairing. It builds itself from the version the server
+runs, so installing it takes the build tools: [Rust](https://rustup.rs/), git, and Tauri's
+[Windows prerequisites](https://tauri.app/start/prerequisites/) (WebView2 is already on Windows 10/11).
+
+1. Create `%USERPROFILE%\.chesscoach\server.json` with the server's address and token (the
+   `secret` in the server's `data/remote.json`):
+
+   ```json
+   { "url": "https://your-server.your-tailnet.ts.net", "token": "…" }
+   ```
+
+2. Copy `src-tauri/launch.ps1` and `src-tauri/start.vbs` into `%USERPROFILE%\.chesscoach\app\`.
+3. Run `start.vbs` (and make a desktop shortcut to it). The first start builds the program, which
+   takes a few minutes; later starts open at once, and rebuild only when the server has a newer
+   desktop program.
+
+---
+
+## Development
+
+Requirements: [Node.js](https://nodejs.org/) 20+, [Rust](https://rustup.rs/) (stable), and
+[Claude Code](https://claude.com/claude-code) signed in, for the coach.
 
 ```bash
 npm install
@@ -270,41 +367,29 @@ cargo run -p chesscoach-server -- --data data
 npm run dev
 ```
 
-The first runs the server (database in `./data`, port 8765); the second serves the frontend at
-http://localhost:1420, which reaches it. `CHESSCOACH_SERVER` points it at another server instead.
-
-That's it. `npm install` sets everything up for you: it patches the board library, copies
-**Stockfish** into place and downloads the **Maia** model (~46 MB). The Lichess puzzle database
-downloads inside the app the first time you open Puzzles.
-
-The app itself always runs what's on `main`: laptop-server deploys every push, and the phone and
-the desktop app load it from there (`docs/deployment.md`). The desktop app is installed by
-`src-tauri/launch.ps1` in `%USERPROFILE%\.chesscoachpp`, which keeps it up to date.
-
----
-
-## Development
+`npm install` patches the board library, copies Stockfish into place and downloads the Maia model
+(~46 MB). The server runs on port 8765 with its database in `./data`; `npm run dev` serves the
+frontend at http://localhost:1420 and passes `/api` to it (`CHESSCOACH_SERVER` points it at another
+server). `cargo run -p chesscoach` opens the desktop window against the server in `server.json`.
 
 | | |
 | --- | --- |
-| `src/` | React + TypeScript frontend (boards, trainers, review, chat) |
-| `server/` | Rust server: SQLite storage, coach process, puzzle DB, imports, the HTTP API, live sync |
+| `src/` | React + TypeScript frontend, shared by every client (boards, trainers, review, chat) |
+| `server/` | Rust server: SQLite storage, the coach, puzzle DB, imports, the HTTP API, live sync |
 | `src-tauri/` | The desktop app: a Tauri window opened at the server, and its launcher/updater |
-| `deploy/` | The server's Docker image and the automatic deploy of `main` on laptop-server |
-| `src/engine/` | Stockfish and Maia, running in the browser (WASM / ONNX) |
+| `deploy/` | The server's Docker image and the automatic deploy of `main` |
+| `src/engine/` | Stockfish and Maia, running on the device (WASM / ONNX) |
+| `src/offline.ts` | The offline pack and outbox |
 | `src/rating.ts` | Rating scale conversions (everything shown is on the chess.com scale) |
 
 ```bash
 npx tsc --noEmit
 ```
 
-```bash
-npm run dev
-```
-
-The first command type-checks. The second runs the web UI alone on port 1420. Opening lines are
-checked with `node scripts/check-book.mjs`. Contributor and AI-assistant conventions are in
-[.github/copilot-instructions.md](.github/copilot-instructions.md).
+That type-checks; the `scripts/check-*.mjs` scripts check the opening book, courses, endgames, voice
+parsing and live sync. How the pieces fit together is in
+[docs/server-migration.md](docs/server-migration.md), and contributor and AI-assistant conventions
+are in [.github/copilot-instructions.md](.github/copilot-instructions.md).
 
 ---
 
