@@ -157,20 +157,29 @@
   justify-content: center;
 }
 
-/* While drawing, the trash sits joined to the pencil, both in the accent green: one control. */
-.topbar .draw-group {
+/* While drawing, the trash floats low on the right where the thumb is, above the coach's bar, in
+   the pencil's green so it reads as part of draw mode. */
+.draw-clear {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--sheet-h, 0px) + 16px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
   display: inline-flex;
-}
-.topbar .draw-group.on .draw-button:first-child {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-.topbar .draw-group .draw-clear {
-  margin-left: -1px;
-  border-color: var(--accent);
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--panel, #222);
   color: var(--accent);
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
+  border: 2px solid var(--accent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  touch-action: manipulation;
+}
+.draw-clear:active {
+  background: var(--accent);
+  color: var(--panel, #222);
 }
 
 .board-holder.draw-mode::after {
