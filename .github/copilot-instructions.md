@@ -179,7 +179,7 @@ Rules:
 Every chessboard on screen takes the student's drawings: right-click drag on desktop, and on phones the
 top bar's pencil (`src/components/DrawMode.tsx`): draw mode, where a tap circles and a drag draws an
 arrow; a press off the boards or on the pencil ends it and keeps the drawings, and the next ordinary
-tap on the board clears them. While the pencil is on, a green trash floating low on the right (by the thumb, above the coach bar) clears them and stays in draw mode. There is no two-finger drawing any more (phones cancel held touches). That covers the game board, analysis and review,
+tap on the board clears them. While the pencil is on, two green buttons float low on the right (by the thumb, above the coach bar): a pencil that ends draw mode and a trash that clears the drawings and stays in it. There is no two-finger drawing any more (phones cancel held touches). That covers the game board, analysis and review,
   Phone touch bugs can't be reproduced with scripted touches: set `SEND_FROM_PHONES` in `src/touchLog.ts`
   (dev builds; phones reload by themselves) and each phone streams its touches, holds, dialogs and errors to
   `phone-debug.log` in the project (`dev_log`, `server/src/devlog.rs`, when the server runs from the repo). `?touchlog` also shows it on screen.

@@ -27,13 +27,13 @@ document.addEventListener(
   (e) => {
     if (!useDrawMode.getState().on) return;
     const at = e.target as Element | null;
-    if (at?.closest?.(".cg-wrap, .draw-button, .draw-clear")) return;
+    if (at?.closest?.(".cg-wrap, .draw-button, .draw-float")) return;
     setDrawMode(false);
   },
   { capture: true },
 );
 
-/** The pencil next to the mic, and while drawing, the trash that wipes the drawings. */
+/** The pencil next to the mic, and while drawing, a pencil to stop and a trash to wipe the drawings by the thumb. */
 export function DrawButton() {
   const on = useDrawMode((s) => s.on);
   return (
@@ -42,23 +42,47 @@ export function DrawButton() {
       {/* On the page, not in the top bar: down by the right thumb, above the coach's bar. */}
       {on &&
         createPortal(
-          <button
-            className="draw-clear"
-            onClick={clearDrawings}
-            title="Clear the drawings (stays in draw mode)"
-            aria-label="Clear the drawings"
-          >
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
-              <path
-                d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>,
+          <div className="draw-float">
+            <button
+              className="draw-stop"
+              onClick={() => setDrawMode(false)}
+              title="Stop drawing (keeps the drawings)"
+              aria-label="Stop drawing"
+            >
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
+                <path
+                  d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5 4 20z"
+                  fill="currentColor"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M13.5 7l3 3"
+                  stroke="var(--panel, #222)"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+            <button
+              className="draw-clear"
+              onClick={clearDrawings}
+              title="Clear the drawings (stays in draw mode)"
+              aria-label="Clear the drawings"
+            >
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
+                <path
+                  d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>,
           document.body,
         )}
     </>

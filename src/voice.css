@@ -157,13 +157,17 @@
   justify-content: center;
 }
 
-/* While drawing, the trash floats low on the right where the thumb is, above the coach's bar, in
-   the pencil's green so it reads as part of draw mode. */
-.draw-clear {
+/* While drawing, a pencil (stop) and a trash (clear) float low on the right where the thumb is,
+   above the coach's bar, in the pencil's green so they read as part of draw mode. */
+.draw-float {
   position: fixed;
   right: 16px;
   bottom: calc(var(--sheet-h, 0px) + 16px + env(safe-area-inset-bottom, 0px));
   z-index: 50;
+  display: flex;
+  gap: 14px;
+}
+.draw-float button {
   width: 56px;
   height: 56px;
   border-radius: 50%;
@@ -177,7 +181,12 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   touch-action: manipulation;
 }
-.draw-clear:active {
+/* The stop pencil is filled, like the top bar's pencil while it's on. */
+.draw-float .draw-stop {
+  background: var(--accent);
+  color: var(--panel, #222);
+}
+.draw-float button:active {
   background: var(--accent);
   color: var(--panel, #222);
 }
