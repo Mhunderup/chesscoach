@@ -15,9 +15,10 @@ import type { Mark } from "./positional";
  * is only a reason when the reply wins material or checks, and the better move's themes count only
  * when it's shown on its own. 4: verdicts give the eval in pawns, not winning chances. 5: no
  * "unguarded square" or "wins a move" for a plain recapture, the double attack named when material
- * goes, "can't take back" only when it's true, "better off" netted out.
+ * goes, "can't take back" only when it's true, "better off" netted out. 6: a pawn break is named as one (not as a threat to win a pawn), and a
+ * piece chased with tempo a few moves on is a reason.
  */
-export const LESSON_VERSION = 5;
+export const LESSON_VERSION = 6;
 
 /** Deeper than a live explanation (14): steadier lines, and it runs in the background. */
 export const LESSON_DEPTH = 18;

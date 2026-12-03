@@ -131,7 +131,9 @@ export type Theme =
   | "threat"
   | "missed-win"
   | "pawns"
-  | "later";
+  | "later"
+  | "chased"
+  | "break";
 
 /** How a theme is named to the student. */
 export const THEME_NAMES: Record<Theme, string> = {
@@ -147,6 +149,8 @@ export const THEME_NAMES: Record<Theme, string> = {
   "missed-win": "Missed win",
   pawns: "Pawn structure",
   later: "Long-term",
+  chased: "Chased piece",
+  break: "Pawn break",
 };
 
 export interface MoveToExplain {
@@ -745,6 +749,76 @@ async function trappedPiece(
   return null;
 }
 
+/**
+ * The piece the move played put somewhere gets hit a few moves on by something cheaper, and has to
+ * move again (10...Qd5 11.Nd2 c5 12.Be4 Qd7): the opponent develops with tempo. Often the whole
+ * reason an early queen move is bad, where "the position gets better" says nothing. Null otherwise.
+ */
+function chasedAway(line: Step[], mover: Color): { text: string; marks: Mark[] } | null {
+  const played = line[0];
+  if (!played) return null;
+  const sq = played.to as Square;
+  const piece = new Chess(played.fen).get(sq);
+  if (!piece || piece.type === "p" || piece.type === "k") return null;
+  const them = mover === "white" ? "b" : "w";
+  for (let i = 1; i + 1 < line.length && i <= 5; i++) {
+    const s = line[i];
+    // Moved on (or taken) before anything chased it: not this story.
+    if (s.from === sq || s.to === sq) return null;
+    if (i % 2 === 0) continue;
+    const after = new Chess(s.fen);
+    const by = after.get(s.to as Square);
+    const next = line[i + 1];
+    if (!by || by.type === "k" || !after.attackers(sq, them).includes(s.to as Square)) continue;
+    if (PIECE_VALUES[by.type as PieceType] >= PIECE_VALUES[piece.type as PieceType] || next.from !== sq) continue;
+    return {
+      text: `${played.san} puts your ${NAME[piece.type]} where it gets chased: ${s.label} hits it and it has to move again (${next.label}), so ${sideName(other(mover))} gains a move.`,
+      marks: [{ orig: s.to, dest: sq as Key, brush: "red" }],
+    };
+  }
+  return null;
+}
+
+/**
+ * A pawn move that attacks one of the opponent's pawns (10...c5 at d4): a break, whose point is
+ * the opponent's centre, not the pawn it "threatens". Names the pawn (the base of a chain when it
+ * holds one up) and, when the opponent is behind in development, why opening lines pays now.
+ */
+function pawnBreak(first: Step, mover: Color): string | null {
+  if (/[x=]/.test(first.san) || !/^[a-h]/.test(first.san)) return null;
+  const chess = new Chess(first.fen);
+  const [us, them] = mover === "white" ? (["w", "b"] as const) : (["b", "w"] as const);
+  const up = mover === "white" ? 1 : -1;
+  const sqAt = (f: number, r: number) => (f >= 0 && f < 8 && r >= 1 && r <= 8 ? (`${FILES[f]}${r}` as Square) : null);
+  const isPawn = (sq: Square | null, c: "w" | "b") => !!sq && chess.get(sq)?.type === "p" && chess.get(sq)?.color === c;
+  const [f0, r0] = [FILES.indexOf(first.to[0]), Number(first.to[1])];
+  if (!isPawn(first.to as Square, us)) return null;
+  const hit = [sqAt(f0 - 1, r0 + up), sqAt(f0 + 1, r0 + up)].filter((sq): sq is Square => isPawn(sq, them));
+  if (!hit.length) return null;
+  // The pawn it hits holds up another of theirs (d4 under e5): the base of the chain.
+  const chainOf = (t: Square) => {
+    const [f, r] = [FILES.indexOf(t[0]), Number(t[1])];
+    return [sqAt(f - 1, r - up), sqAt(f + 1, r - up)].find((sq) => isPawn(sq, them)) ?? null;
+  };
+  const target = hit.find(chainOf) ?? hit[0];
+  const top = chainOf(target);
+  const opp = sideName(other(mover));
+  const what = top ? `${opp}'s pawn on ${target}, the base of the pawn chain (${target}-${top})` : `${opp}'s pawn on ${target}`;
+  // Behind in development: the king still in the middle, minor pieces still at home.
+  const home = them === "w" ? { k: "e1", n: ["b1", "g1"], b: ["c1", "f1"] } : { k: "e8", n: ["b8", "g8"], b: ["c8", "f8"] };
+  const rights = chess.getCastlingRights(them);
+  const why: string[] = [];
+  if (chess.get(home.k as Square)?.type === "k" && (rights.k || rights.q)) why.push(`${opp}'s king is still in the middle`);
+  const idle = (type: "n" | "b", sqs: string[]) => sqs.filter((sq) => chess.get(sq as Square)?.type === type && chess.get(sq as Square)?.color === them);
+  const [kn, bs] = [idle("n", home.n), idle("b", home.b)];
+  const pieces = [...(kn.length ? [`${kn.length > 1 ? "knights" : "knight"} on ${kn.join(" and ")}`] : []), ...(bs.length ? [`${bs.length > 1 ? "bishops" : "bishop"} on ${bs.join(" and ")}`] : [])];
+  if (kn.length + bs.length >= 2) why.push(`its ${andList(pieces)} haven't moved`);
+  return (
+    `${first.san} strikes at ${what}` +
+    (why.length ? `, while ${andList(why)}: open lines help the side that's further developed.` : ".")
+  );
+}
+
 /** An escape square counts as safe when the engine rates it this much (centipawns) above the line that loses the piece. */
 const TRAP_MARGIN = 100;
 
@@ -955,6 +1029,7 @@ export async function explainMove(m: MoveToExplain): Promise<Explanation> {
       const diff = plus.length ? listPieces(plus) + (minus.length ? ` for ${listPieces(minus)}` : "") : "a little";
       let v: string;
       let threat: string | null = null;
+      let brk: string | null = null;
       if (mates) v = `${why}${san} leads to mate.`;
       else if (wins) v = `${why}${san} wins ${netGain(won, gave)}.`;
       else if (guard && l === top) v = `${sameLead}${guard.better}`;
@@ -966,6 +1041,8 @@ export async function explainMove(m: MoveToExplain): Promise<Explanation> {
       else if (same && net - playedNet >= 1) v = `${same} You come out ${diff} better off.`;
       // Nothing won outright: what the move threatens is its point, and why the opponent answers as
       // they do. Ahead of "comes out a pawn better off", which says how much but not why.
+      else if (l === top && first && (brk = pawnBreak(first, mover)))
+        v = `${brk} ` + (standout && runnerUp ? `It keeps the eval at ${e} for you; the next best move gets ${evOf(runnerUp)}.` : `The eval stays at ${e} for you.`);
       else if (l === top && first && (threat = await threatOf(first, mover, stored(l), depth).catch(() => null))) {
         const answer = b.steps[1];
         v =
@@ -993,6 +1070,7 @@ export async function explainMove(m: MoveToExplain): Promise<Explanation> {
         if (pawns) betterThemes.push("pawns");
         if (tempo || (same && /while attacking|with check/.test(same))) betterThemes.push("tempo");
         if (threat) betterThemes.push("threat");
+        if (brk) betterThemes.push("break");
       }
       alternatives.push({ startFen: m.fenBefore, steps: b.steps, verdict: v, evalText: evalFor(stored(l), mover), win: w });
     }
@@ -1092,18 +1170,23 @@ export async function explainMove(m: MoveToExplain): Promise<Explanation> {
     const replyThreat =
       drop >= SOUND && reply && !/[x+#]/.test(reply.san) ? await threatOf(reply, opp, p.eval ?? m.evalAfter, depth).catch(() => null) : null;
     if (replyThreat) playedThemes.push("threat");
+    // Nothing taken or threatened at once, but the piece just moved gets chased with tempo.
+    const hunted = drop >= SOUND && !replyThreat && top && top.pv[0].slice(0, 2) !== p.steps[0]?.from ? chasedAway(p.steps, mover) : null;
+    if (hunted) playedThemes.push("chased");
     // Nothing lost or threatened: what the move does to the position itself, where the line
     // settles, against where the better move's line ends (a cost both pay isn't the reason).
     const end = p.steps[p.steps.length - 1];
     const pos = drop >= SOUND && end ? positionalCost(m.fenBefore, end.fen, alternatives[0]?.steps[alternatives[0].steps.length - 1]?.fen ?? null, mover) : null;
     const chased = drop >= SOUND && end && p.next ? chase(end.fen, p.next, mover) : null;
     if (chased) played.steps = [...p.steps, chased.step];
-    if (pos?.marks.length) played.marks = pos.marks;
+    const marks = [...(hunted?.marks ?? []), ...(pos?.marks ?? [])];
+    if (marks.length) played.marks = marks;
     const facts = [...(pos?.facts ?? []), ...(chased ? [chased.text] : [])];
-    focusBetter = lone && !replyThreat && !facts.length;
+    focusBetter = lone && !replyThreat && !hunted && !facts.length;
     played.verdict =
       (focusBetter ? keepsLead : "") +
       (replyThreat ? `${reply.san} ${replyThreat}. ` : "") +
+      (hunted ? `${hunted.text} ` : "") +
       (drop < SOUND
         ? `It was nearly as good: the eval only goes from ${evB} to ${evA} for you, so there's no big lesson here.`
         : facts.length

@@ -29,6 +29,9 @@ export const CATEGORIES: { id: DrillCategory; icon: string; label: string; about
 
 export const categoryLabel = (c: string | null | undefined) => CATEGORIES.find((x) => x.id === c)?.label ?? "Drills";
 
+/** Themes that are about the position, not a combination (see Theme in explain.ts). */
+const SLOW = new Set(["later", "pawns", "chased", "break"]);
+
 export function drillCategory(d: { kind: Drill["kind"]; note?: string | null; lesson?: string | null }): DrillCategory {
   if (d.kind === "puzzle" || d.kind === "coach") return d.kind;
   const tags = (d.note ?? "").split(", ");
@@ -46,6 +49,10 @@ export function drillCategory(d: { kind: Drill["kind"]; note?: string | null; le
     return tags.includes("missed-capture") ? "missed-material" : "walked-into";
   }
   if (themes[0] === "later" || themes[0] === "pawns") return "long-term";
+  // Nothing tactical in it: a pawn break, a piece chased with tempo, or (when the lesson is the move
+  // missed) a threat that only makes the opponent spend a move. Not a combination.
+  const slow = (t: string) => SLOW.has(t) || (l!.rest.focus === "better" && t === "threat");
+  if (themes.length && themes.every(slow)) return "long-term";
   if (l.rest.focus === "better") {
     // The move played gave nothing away; the chance it missed is the lesson. A capture straight
     // away is free material, anything else is a combination that pays off a few moves later.
