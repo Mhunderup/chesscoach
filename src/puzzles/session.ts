@@ -329,13 +329,15 @@ export function startRush() {
 
 /**
  * The rush's difficulty for its nth puzzle (from 1), chess.com scale: dead easy at the start,
- * climbing fast through the easy ones, ~1350 by the 17th and ~1575 by the 26th, then +25 a puzzle.
+ * a slow warm-up through the easy ones (~550 by the 12th), ~1000 by the 20th, ~1350 by the 30th
+ * and ~1575 by the 40th, then +25 a puzzle.
  */
 const RUSH_CURVE: [n: number, rating: number][] = [
   [1, 300],
-  [8, 900],
-  [17, 1350],
-  [26, 1575],
+  [12, 550],
+  [20, 1000],
+  [30, 1350],
+  [40, 1575],
 ];
 export function rushRating(n: number): number {
   const c = RUSH_CURVE;
