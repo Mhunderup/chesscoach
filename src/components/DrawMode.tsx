@@ -4,13 +4,17 @@ import { create } from "zustand";
  * Draw mode: the top bar's pencil. While it's on, a plain press on any board draws (a tap circles a
  * square, a drag draws an arrow) instead of moving pieces; that's how phones draw. Pressing anywhere
  * off the boards, or the pencil again, turns it off and keeps the drawings; the next ordinary tap
- * on the board clears them, as a click does on desktop.
+ * on the board clears them, as a click does on desktop. While it's on, the trash next to the pencil
+ * clears them and stays in draw mode, for drawing the next idea.
  */
-export const useDrawMode = create<{ on: boolean }>(() => ({ on: false }));
+export const useDrawMode = create<{ on: boolean; cleared: number }>(() => ({ on: false, cleared: 0 }));
 
 export function setDrawMode(on: boolean) {
   useDrawMode.setState({ on });
 }
+
+/** Clears the student's drawings on every board (Board listens for `cleared`). */
+export const clearDrawings = () => useDrawMode.setState((s) => ({ cleared: s.cleared + 1 }));
 
 // Off as soon as a press lands anywhere but a board or the pencil itself (which toggles on its own).
 document.addEventListener(
@@ -24,9 +28,29 @@ document.addEventListener(
   { capture: true },
 );
 
-/** The pencil next to the mic. */
+/** The pencil next to the mic, and while drawing, the trash that wipes the drawings. */
 export function DrawButton() {
   const on = useDrawMode((s) => s.on);
+  return (
+    <span className={`draw-group ${on ? "on" : ""}`}>
+      <Pencil on={on} />
+      {on && (
+        <button
+          className="icon draw-button draw-clear"
+          onClick={clearDrawings}
+          title="Clear the drawings (stays in draw mode)"
+          aria-label="Clear the drawings"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+            <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      )}
+    </span>
+  );
+}
+
+function Pencil({ on }: { on: boolean }) {
   return (
     <button
       className={`icon draw-button ${on ? "on" : ""}`}

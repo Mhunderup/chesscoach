@@ -157,6 +157,22 @@
   justify-content: center;
 }
 
+/* While drawing, the trash sits joined to the pencil, both in the accent green: one control. */
+.topbar .draw-group {
+  display: inline-flex;
+}
+.topbar .draw-group.on .draw-button:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.topbar .draw-group .draw-clear {
+  margin-left: -1px;
+  border-color: var(--accent);
+  color: var(--accent);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
 .board-holder.draw-mode::after {
   content: "";
   position: absolute;

@@ -270,7 +270,15 @@ export function Board({
       if (api.current) (api.current.state.drawable as { drawMode?: boolean }).drawMode = !preview && on;
     };
     drawMode(useDrawMode.getState().on);
-    const unsubDraw = useDrawMode.subscribe((s) => drawMode(s.on));
+    const unsubDraw = useDrawMode.subscribe((s, prev) => {
+      drawMode(s.on);
+      // The trash in draw mode: the student's drawings go (the app's own arrows stay), here and in
+      // the copy kept while a hovered move shows another position.
+      if (s.cleared !== prev.cleared && !preview) {
+        api.current?.setShapes([]);
+        if (peek.current) peek.current.drawings = [];
+      }
+    });
     return () => {
       unsubDraw();
       mounted.delete(entry);
