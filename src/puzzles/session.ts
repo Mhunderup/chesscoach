@@ -2,6 +2,7 @@
 // move, plays that move, then the student finds the rest of the line; the app plays the
 // opponent's replies. Like Lichess, a wrong move counts the puzzle as failed but the student can
 // keep trying, and any mating move counts when the line ends in mate. Misses become drills.
+import { onResume } from "../persist";
 import type { Key } from "chessground/types";
 import { Chess } from "chess.js";
 import { create } from "zustand";
@@ -133,6 +134,7 @@ export function initPuzzleSession() {
       // Private mode or full storage: the session just won't survive a reload.
     }
   });
+  onResume(usePuzzle, (s) => !!s.set && Array.isArray(s.queue), resume);
   if (saved?.set && Array.isArray(saved.queue)) resume(saved);
 }
 

@@ -4,6 +4,7 @@
 // "Puzzle" cards replay a missed Lichess puzzle the same way, and any mating move counts.
 // Each drill opens on the position before the opponent's last move and plays it, so the student
 // sees what led there (as a puzzle does), and a wrong answer comes with the engine's reasons.
+import { onResume } from "../persist";
 import type { Key } from "chessground/types";
 import { create } from "zustand";
 import { Chess } from "chess.js";
@@ -120,6 +121,7 @@ export function initDrillSession() {
       // Private mode or full storage: the session just won't survive a reload.
     }
   });
+  onResume(useDrill, (s) => Array.isArray(s.queue), resume);
   if (saved && Array.isArray(saved.queue)) resume(saved);
 }
 

@@ -24,6 +24,7 @@ import { useGuess } from "./guess/session";
 import { usePlan } from "./plans/session";
 import { useTrainerChat } from "./coach/trainerChat";
 import { go, type View } from "./nav";
+import { takeOver } from "./persist";
 
 export type LiveKind = "puzzle" | "drill" | "opening" | "endgame" | "guess" | "plan" | "trainer";
 
@@ -274,4 +275,7 @@ export function joinable(records: Partial<Record<LiveKind, LiveRecord>>): LiveRe
 export function join(rec: LiveRecord) {
   go(viewOf(rec));
   apply(rec.kind, rec);
+  // The other device may have been in the middle of something (loading the next drill) and gone
+  // away: this one carries it on, as after a reload.
+  takeOver(STORES[rec.kind]);
 }
